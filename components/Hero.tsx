@@ -1,7 +1,12 @@
-import React from 'react';
-import { Sparkle } from './Decoration';
+import React, { useState, useRef } from 'react';
+import { ArrowDownRight } from 'lucide-react';
+import { Sparkle, Star } from './Decoration';
 
 export const Hero: React.FC = () => {
+  const [rotation, setRotation] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     const element = document.getElementById(id);
@@ -10,95 +15,173 @@ export const Hero: React.FC = () => {
     }
   };
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    // Calculate rotation based on mouse position relative to center
+    // Range: -15deg to 15deg
+    const xPct = x / rect.width;
+    const yPct = y / rect.height;
+    
+    const rotateX = (0.5 - yPct) * 30; // Tilt up/down
+    const rotateY = (xPct - 0.5) * 30; // Tilt left/right
+
+    setRotation({ x: rotateX, y: rotateY });
+  };
+
+  const handleMouseEnter = () => setIsHovering(true);
+  
+  const handleMouseLeave = () => {
+    setIsHovering(false);
+    setRotation({ x: 0, y: 0 });
+  };
+
   return (
-    <section className="relative w-full pt-32 pb-12 overflow-hidden flex flex-col items-center">
-      
-      <div className="max-w-6xl mx-auto w-full px-6 grid grid-cols-1 md:grid-cols-2 gap-12 items-center z-10">
+    <section className="relative w-full min-h-screen pt-24 pb-48 overflow-hidden flex flex-col justify-center bg-neo-yellow">
+      <style>{`
+        .text-stroke-black {
+          -webkit-text-stroke: 2px black;
+        }
+        .text-shadow-hard {
+          text-shadow: 4px 4px 0px #000;
+        }
+        .preserve-3d {
+          transform-style: preserve-3d;
+        }
+      `}</style>
+
+      {/* Grid Pattern Background */}
+      <div className="absolute inset-0 opacity-10 pointer-events-none" 
+           style={{ backgroundImage: 'radial-gradient(circle, #000 1.5px, transparent 1px)', backgroundSize: '30px 30px' }}>
+      </div>
+
+      {/* Floating Decorations */}
+      <div className="absolute top-24 left-10 md:left-20 animate-[bounce_3s_infinite] pointer-events-none z-0">
+        <Star size={56} className="text-neo-pink rotate-12 drop-shadow-[4px_4px_0_rgba(0,0,0,1)]" />
+      </div>
+      <div className="absolute bottom-40 right-10 animate-pulse pointer-events-none z-0">
+        <Sparkle size={72} className="text-neo-blue drop-shadow-[4px_4px_0_rgba(0,0,0,1)]" />
+      </div>
+
+      <div className="max-w-7xl mx-auto w-full px-6 grid grid-cols-1 md:grid-cols-12 gap-12 items-center z-10 relative mt-10 md:mt-0">
         
-        {/* Left: Text */}
-        <div className="text-left space-y-6">
-          <div className="inline-block bg-neo-pink border-2 border-black px-4 py-1 font-bold text-sm shadow-neo-sm rotate-[-2deg]">
-            👋 Welcome to my portfolio!
+        {/* Left: Text Content (7 cols) */}
+        <div className="md:col-span-7 flex flex-col items-start space-y-6 md:space-y-8">
+          
+          {/* Status Badge */}
+          <div className="inline-flex items-center gap-2 bg-white border-2 border-black px-4 py-1.5 shadow-neo-sm transform -rotate-2 hover:rotate-0 transition-transform duration-300 cursor-default">
+            <span className="w-3 h-3 bg-green-500 rounded-full animate-pulse border border-black"></span>
+            <span className="font-bold text-sm tracking-wide">AVAILABLE FOR WORK</span>
           </div>
           
-          <h1 className="text-6xl md:text-8xl font-black leading-[0.9] tracking-tight">
-            I DESIGN <br/>
-            <span className="text-white text-stroke-black">BRANDS</span> & <br/>
-            CREATE <br/>
-            <span className="text-neo-blue">CONTENT</span>
+          {/* Main Title */}
+          <h1 className="text-6xl md:text-8xl lg:text-[7rem] font-black leading-[0.85] tracking-tighter uppercase relative z-10">
+            <span className="block text-black hover:text-neo-purple transition-colors duration-300">Creative</span>
+            <span className="block text-white text-stroke-black text-shadow-hard">Designer</span>
+            <div className="flex items-center gap-2 md:gap-4 mt-1">
+              <span className="text-neo-pink text-5xl md:text-7xl font-script transform -rotate-6">&</span> 
+              <span className="text-black">Storyteller</span>
+            </div>
           </h1>
           
-          <p className="text-lg md:text-xl font-medium max-w-md border-l-4 border-black pl-4">
-            Hi, I'm <span className="font-bold bg-neo-green px-1">Alsa Yunita</span>. 
-            I transform ideas into visual stories for brands and share my creative journey on TikTok.
+          {/* Subtitle */}
+          <p className="text-lg md:text-2xl font-medium max-w-lg leading-relaxed bg-white/80 p-5 border-l-4 border-black backdrop-blur-sm shadow-sm rotate-1 hover:rotate-0 transition-transform duration-300">
+            Hi, I'm <span className="font-black bg-neo-green px-2 border border-black -rotate-2 inline-block shadow-[2px_2px_0_0_black]">Alsa Yunita</span>. 
+            I craft bold visual identities and engage communities through digital content.
           </p>
           
-          <div className="flex gap-4 pt-4">
+          {/* CTA Buttons */}
+          <div className="flex flex-wrap gap-5 pt-4">
             <a 
               href="#projects" 
               onClick={(e) => scrollToSection(e, 'projects')}
-              className="bg-neo-black text-white border-2 border-black px-8 py-3 font-bold text-lg shadow-neo hover:bg-white hover:text-black hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+              className="group relative bg-black text-white px-8 py-4 font-black text-xl border-2 border-black shadow-neo hover:bg-neo-purple hover:text-black hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-200"
             >
-              See My Work
+              <span className="flex items-center gap-2">
+                SEE MY WORK
+                <ArrowDownRight className="w-6 h-6 group-hover:rotate-[-45deg] transition-transform duration-300" />
+              </span>
             </a>
             <a 
               href="#contact" 
               onClick={(e) => scrollToSection(e, 'contact')}
-              className="bg-white text-black border-2 border-black px-8 py-3 font-bold text-lg shadow-neo hover:bg-neo-purple hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+              className="px-8 py-4 font-black text-xl bg-white text-black border-2 border-black shadow-neo hover:bg-neo-blue hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-200"
             >
-              Contact Me
+              LETS TALK
             </a>
           </div>
         </div>
 
-        {/* Right: Image */}
-        <div className="relative flex justify-center md:justify-end">
-          <div className="relative w-72 h-80 md:w-96 md:h-[500px] bg-white border-4 border-black shadow-neo-lg rotate-3 group hover:rotate-0 transition-transform duration-500">
+        {/* Right: Hero Image (5 cols) - Interactive 3D Tilt */}
+        <div 
+            className="md:col-span-5 relative flex justify-center md:justify-end mt-8 md:mt-0 perspective-1000"
+            onMouseMove={handleMouseMove}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+        >
+          
+          {/* Back Card Decoration (Static base) */}
+          <div className="absolute inset-0 bg-neo-black border-4 border-black rounded-[2rem] transform rotate-6 translate-x-4 translate-y-4 shadow-neo-lg transition-transform duration-500"></div>
+          
+          {/* Main Image Container (Tilting) */}
+          <div 
+            ref={containerRef}
+            className="relative w-80 h-[450px] md:w-[400px] md:h-[500px] bg-white border-4 border-black rounded-[2rem] shadow-neo-lg overflow-hidden z-10 preserve-3d transition-transform duration-100 ease-linear"
+            style={{
+                transform: isHovering 
+                    ? `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg) scale(1.02)` 
+                    : 'rotateX(0deg) rotateY(0deg) rotate(-2deg)'
+            }}
+          >
+             <div className="absolute inset-0 bg-neo-purple mix-blend-multiply opacity-0 hover:opacity-20 transition-opacity z-20 pointer-events-none"></div>
              <img 
-               src="https://picsum.photos/500/700?random=alsa" 
+               src="https://picsum.photos/600/800?random=hero" 
                alt="Alsa Yunita" 
-               className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+               className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700"
+               style={{ transform: 'translateZ(0px)' }}
              />
-             <div className="absolute -bottom-6 -left-6 bg-neo-yellow border-2 border-black p-4 shadow-neo flex flex-col items-center rotate-[-6deg]">
-                <span className="font-black text-2xl">2+</span>
-                <span className="text-xs font-bold uppercase">Years Exp.</span>
-             </div>
              
-             <Sparkle className="absolute -top-8 -right-8 text-neo-blue" size={48} />
+             {/* Floating Sticker inside image (Parallax depth) */}
+             <div 
+                className="absolute bottom-6 right-6 bg-neo-yellow border-2 border-black px-4 py-2 shadow-neo z-30 transition-transform duration-100"
+                style={{ transform: `translateZ(50px) ${isHovering ? 'scale(1.1)' : 'rotate(-12deg)'}` }}
+             >
+                <span className="font-black text-lg">🇮🇩 INDONESIA</span>
+             </div>
           </div>
+
+          {/* Floating 'Stickers' around image */}
+          <div className="absolute top-10 -left-6 md:-left-12 bg-neo-pink border-2 border-black w-16 h-16 flex items-center justify-center rounded-full shadow-neo rotate-12 animate-[bounce_4s_infinite] z-20 pointer-events-none">
+            <span className="text-3xl">✨</span>
+          </div>
+          
+           <div className="absolute bottom-20 -right-4 md:-right-8 bg-white border-2 border-black px-4 py-2 shadow-neo rotate-[8deg] z-20 hover:scale-110 transition-transform cursor-help">
+              <span className="font-black text-sm">CONTENT CREATOR</span>
+           </div>
+
         </div>
 
       </div>
 
-      {/* Marquee */}
-      <div className="w-full bg-neo-black border-y-4 border-black mt-24 py-3 overflow-hidden whitespace-nowrap relative">
-        <div className="inline-block animate-marquee">
-          <span className="text-white font-black text-2xl mx-8">GRAPHIC DESIGNER</span>
-          <span className="text-neo-pink font-black text-2xl mx-8">✦</span>
-          <span className="text-white font-black text-2xl mx-8">CONTENT CREATOR</span>
-          <span className="text-neo-green font-black text-2xl mx-8">✦</span>
-          <span className="text-white font-black text-2xl mx-8">PUBLIC RELATIONS</span>
-          <span className="text-neo-blue font-black text-2xl mx-8">✦</span>
-           <span className="text-white font-black text-2xl mx-8">GRAPHIC DESIGNER</span>
-          <span className="text-neo-pink font-black text-2xl mx-8">✦</span>
-          <span className="text-white font-black text-2xl mx-8">CONTENT CREATOR</span>
-          <span className="text-neo-green font-black text-2xl mx-8">✦</span>
-          <span className="text-white font-black text-2xl mx-8">PUBLIC RELATIONS</span>
-          <span className="text-neo-blue font-black text-2xl mx-8">✦</span>
-        </div>
-        <div className="absolute top-3 inline-block animate-marquee2">
-           <span className="text-white font-black text-2xl mx-8">GRAPHIC DESIGNER</span>
-          <span className="text-neo-pink font-black text-2xl mx-8">✦</span>
-          <span className="text-white font-black text-2xl mx-8">CONTENT CREATOR</span>
-          <span className="text-neo-green font-black text-2xl mx-8">✦</span>
-          <span className="text-white font-black text-2xl mx-8">PUBLIC RELATIONS</span>
-          <span className="text-neo-blue font-black text-2xl mx-8">✦</span>
-           <span className="text-white font-black text-2xl mx-8">GRAPHIC DESIGNER</span>
-          <span className="text-neo-pink font-black text-2xl mx-8">✦</span>
-          <span className="text-white font-black text-2xl mx-8">CONTENT CREATOR</span>
-          <span className="text-neo-green font-black text-2xl mx-8">✦</span>
-          <span className="text-white font-black text-2xl mx-8">PUBLIC RELATIONS</span>
-          <span className="text-neo-blue font-black text-2xl mx-8">✦</span>
+      {/* Marquee Footer of Hero */}
+      <div className="absolute bottom-8 -left-2 -right-2 transform rotate-1 z-20 pointer-events-none">
+        <div className="bg-neo-black border-y-4 border-black py-3 overflow-hidden whitespace-nowrap shadow-neo-lg">
+          <div className="inline-block animate-marquee">
+            {[...Array(6)].map((_, i) => (
+              <React.Fragment key={i}>
+                  <span className="text-white font-black text-2xl md:text-3xl mx-8 uppercase italic tracking-wider">Visual Identity</span>
+                  <span className="text-neo-green font-black text-2xl mx-8">★</span>
+                  <span className="text-white font-black text-2xl md:text-3xl mx-8 uppercase italic tracking-wider">Social Media</span>
+                  <span className="text-neo-pink font-black text-2xl mx-8">★</span>
+                  <span className="text-white font-black text-2xl md:text-3xl mx-8 uppercase italic tracking-wider">Art Direction</span>
+                  <span className="text-neo-blue font-black text-2xl mx-8">★</span>
+              </React.Fragment>
+            ))}
+          </div>
         </div>
       </div>
     </section>

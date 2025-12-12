@@ -6,10 +6,12 @@ import { Projects } from './components/Projects';
 import { Contact } from './components/Contact';
 import { AIChat } from './components/AIChat';
 import { Navbar } from './components/Navbar';
+import { CustomCursor } from './components/CustomCursor';
 
 function App() {
   return (
     <main className="w-full min-h-screen font-sans selection:bg-purple-200">
+      <CustomCursor />
       <Navbar />
       <Hero />
       <div id="about"><About /></div>
