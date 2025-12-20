@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Bot, MinusSquare } from 'lucide-react';
+import { MessageCircle, X, Send, Bot, MinusSquare, Sparkles } from 'lucide-react';
 import { generateChatResponse } from '../services/geminiService';
 import { ChatMessage, MessageRole } from '../types';
 
@@ -7,7 +7,7 @@ export const AIChat: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: MessageRole.MODEL, text: "Hi! I'm Alsa's AI assistant. Ask me anything!" }
+    { role: MessageRole.MODEL, text: "Hi! I'm Alsa's AI assistant. How can I help you today?" }
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -18,6 +18,13 @@ export const AIChat: React.FC = () => {
   const dragStartRef = useRef({ x: 0, y: 0 });
   const initialOffsetRef = useRef({ x: 0, y: 0 });
 
+  const suggestedQuestions = [
+    "What services do you offer?",
+    "Tell me about your branding projects",
+    "How can I contact Alsa?",
+    "Which design tools do you use?"
+  ];
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -26,14 +33,10 @@ export const AIChat: React.FC = () => {
     scrollToBottom();
   }, [messages, isOpen]);
 
-  // Drag Logic
   const handleMouseDown = (e: React.MouseEvent) => {
-    // Only allow drag from the header
     isDragging.current = true;
     dragStartRef.current = { x: e.clientX, y: e.clientY };
     initialOffsetRef.current = { ...offset };
-    
-    // Disable text selection during drag
     document.body.style.userSelect = 'none';
   };
 
@@ -65,17 +68,17 @@ export const AIChat: React.FC = () => {
     };
   }, [isOpen]);
 
+  const handleSend = async (customMessage?: string) => {
+    const textToSend = customMessage || input;
+    if (!textToSend.trim()) return;
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
-
-    const userMsg: ChatMessage = { role: MessageRole.USER, text: input };
+    const userMsg: ChatMessage = { role: MessageRole.USER, text: textToSend };
     setMessages(prev => [...prev, userMsg]);
-    setInput('');
+    if (!customMessage) setInput('');
     setIsTyping(true);
 
     const history = messages.map(m => ({ role: m.role, text: m.text }));
-    const responseText = await generateChatResponse(input, history);
+    const responseText = await generateChatResponse(textToSend, history);
     
     setIsTyping(false);
     setMessages(prev => [...prev, { role: MessageRole.MODEL, text: responseText }]);
@@ -90,16 +93,11 @@ export const AIChat: React.FC = () => {
 
   return (
     <>
-      {/* Floating Toggle Button */}
       <button
-        onClick={() => {
-            setIsOpen(!isOpen);
-            // Reset position when reopening if lost, or keep it. Let's keep it.
-        }}
+        onClick={() => setIsOpen(!isOpen)}
         className={`fixed bottom-8 right-8 z-50 flex items-center gap-3 px-6 py-4 border-4 border-black shadow-[8px_8px_0_0_rgba(0,0,0,1)] transition-all duration-300 hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] ${
-          isOpen ? 'bg-red-500 text-white' : 'bg-white text-black hover:bg-neo-green'
+          isOpen ? 'bg-neo-pink text-black' : 'bg-white text-black hover:bg-neo-green'
         }`}
-        aria-label="Toggle AI Chat"
       >
         <span className="font-black text-lg uppercase tracking-wide hidden md:block">
           {isOpen ? 'Close Chat' : 'Ask AI'}
@@ -107,19 +105,16 @@ export const AIChat: React.FC = () => {
         {isOpen ? <X size={24} strokeWidth={3} /> : <MessageCircle size={24} strokeWidth={3} />}
       </button>
 
-      {/* Retro Chat Window */}
       <div
-        className={`fixed bottom-32 right-8 w-[90vw] md:w-96 bg-white border-4 border-black shadow-[12px_12px_0_0_rgba(0,0,0,1)] z-40 flex flex-col transition-opacity duration-300 ${
-            isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`fixed bottom-32 right-8 w-[90vw] md:w-96 bg-white border-4 border-black shadow-[12px_12px_0_0_rgba(0,0,0,1)] z-40 flex flex-col transition-all duration-300 transform-gpu ${
+            isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-10 pointer-events-none'
         }`}
         style={{ 
-            height: '500px', 
-            maxHeight: '70vh',
-            transform: `translate(${offset.x}px, ${offset.y}px) ${!isOpen ? 'scale(0)' : 'scale(1)'}`,
-            transformOrigin: 'bottom right'
+            height: '550px', 
+            maxHeight: '80vh',
+            transform: `translate(${offset.x}px, ${offset.y}px)`,
         }}
       >
-        {/* Retro Title Bar */}
         <div 
             className="bg-neo-purple border-b-4 border-black p-3 flex justify-between items-center cursor-move select-none active:bg-neo-pink transition-colors"
             onMouseDown={handleMouseDown}
@@ -137,7 +132,6 @@ export const AIChat: React.FC = () => {
            </button>
         </div>
 
-        {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:20px_20px]">
           {messages.map((msg, index) => (
             <div
@@ -158,7 +152,7 @@ export const AIChat: React.FC = () => {
                         : 'bg-white text-black'
                     }`}
                   >
-                    <p className="text-sm leading-relaxed">{msg.text}</p>
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                   </div>
               </div>
             </div>
@@ -179,23 +173,39 @@ export const AIChat: React.FC = () => {
                </div>
             </div>
           )}
+          
+          {!isTyping && messages.length < 3 && (
+            <div className="flex flex-wrap gap-2 pt-4">
+              {suggestedQuestions.map((q, i) => (
+                <button 
+                  key={i}
+                  onClick={() => handleSend(q)}
+                  className="bg-white border-2 border-black px-3 py-1.5 text-xs font-black uppercase hover:bg-neo-yellow hover:-translate-y-1 transition-all shadow-neo-sm"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Area */}
         <div className="p-3 bg-neo-yellow border-t-4 border-black">
           <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyPress}
-              placeholder="Ask me about Alsa..."
-              className="flex-1 bg-white border-2 border-black p-3 outline-none text-sm font-bold shadow-neo-sm focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] transition-all placeholder:font-normal"
-              disabled={isTyping}
-            />
+            <div className="relative flex-1">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyPress}
+                placeholder="Ask me anything..."
+                className="w-full bg-white border-2 border-black p-3 pr-10 outline-none text-sm font-bold shadow-neo-sm focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] transition-all"
+                disabled={isTyping}
+              />
+              <Sparkles className="absolute right-3 top-1/2 -translate-y-1/2 opacity-30" size={16} />
+            </div>
             <button
-              onClick={handleSend}
+              onClick={() => handleSend()}
               disabled={!input.trim() || isTyping}
               className="bg-neo-blue border-2 border-black p-3 text-black hover:bg-black hover:text-white transition-colors shadow-neo-sm active:shadow-none active:translate-x-[2px] active:translate-y-[2px]"
             >

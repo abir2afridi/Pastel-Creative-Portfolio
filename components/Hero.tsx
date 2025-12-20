@@ -1,10 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { ArrowDownRight } from 'lucide-react';
+import { ArrowDownRight, Volume2, Waves } from 'lucide-react';
 import { Sparkle, Star } from './Decoration';
+import { speakText } from '../services/ttsService';
 
 export const Hero: React.FC = () => {
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -22,13 +24,11 @@ export const Hero: React.FC = () => {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     
-    // Calculate rotation based on mouse position relative to center
-    // Range: -15deg to 15deg
     const xPct = x / rect.width;
     const yPct = y / rect.height;
     
-    const rotateX = (0.5 - yPct) * 30; // Tilt up/down
-    const rotateY = (xPct - 0.5) * 30; // Tilt left/right
+    const rotateX = (0.5 - yPct) * 30;
+    const rotateY = (xPct - 0.5) * 30;
 
     setRotation({ x: rotateX, y: rotateY });
   };
@@ -38,6 +38,12 @@ export const Hero: React.FC = () => {
   const handleMouseLeave = () => {
     setIsHovering(false);
     setRotation({ x: 0, y: 0 });
+  };
+
+  const handleVoiceIntro = async () => {
+    setIsPlayingAudio(true);
+    await speakText("Hi! I'm Alsa Yunita, a creative designer and storyteller based in Indonesia. Welcome to my creative world!");
+    setTimeout(() => setIsPlayingAudio(false), 6000);
   };
 
   return (
@@ -73,9 +79,23 @@ export const Hero: React.FC = () => {
         <div className="md:col-span-7 flex flex-col items-start space-y-6 md:space-y-8">
           
           {/* Status Badge */}
-          <div className="inline-flex items-center gap-2 bg-white border-2 border-black px-4 py-1.5 shadow-neo-sm transform -rotate-2 hover:rotate-0 transition-transform duration-300 cursor-default">
-            <span className="w-3 h-3 bg-green-500 rounded-full animate-pulse border border-black"></span>
-            <span className="font-bold text-sm tracking-wide">AVAILABLE FOR WORK</span>
+          <div className="flex flex-wrap gap-4 items-center">
+            <div className="inline-flex items-center gap-2 bg-white border-2 border-black px-4 py-1.5 shadow-neo-sm transform -rotate-2 hover:rotate-0 transition-transform duration-300 cursor-default">
+              <span className="w-3 h-3 bg-green-500 rounded-full animate-pulse border border-black"></span>
+              <span className="font-bold text-sm tracking-wide uppercase">Available for work</span>
+            </div>
+            
+            {/* Voice Introduction Trigger */}
+            <button 
+              onClick={handleVoiceIntro}
+              disabled={isPlayingAudio}
+              className={`inline-flex items-center gap-2 bg-neo-pink border-2 border-black px-4 py-1.5 shadow-neo-sm transform rotate-1 hover:rotate-0 transition-all duration-300 ${isPlayingAudio ? 'opacity-80' : 'hover:bg-white active:translate-y-1'}`}
+            >
+              {isPlayingAudio ? <Waves className="animate-pulse" size={18} /> : <Volume2 size={18} />}
+              <span className="font-black text-sm uppercase tracking-wide">
+                {isPlayingAudio ? 'Speaking...' : 'Hear My Intro'}
+              </span>
+            </button>
           </div>
           
           {/* Main Title */}
@@ -89,10 +109,12 @@ export const Hero: React.FC = () => {
           </h1>
           
           {/* Subtitle */}
-          <p className="text-lg md:text-2xl font-medium max-w-lg leading-relaxed bg-white/80 p-5 border-l-4 border-black backdrop-blur-sm shadow-sm rotate-1 hover:rotate-0 transition-transform duration-300">
-            Hi, I'm <span className="font-black bg-neo-green px-2 border border-black -rotate-2 inline-block shadow-[2px_2px_0_0_black]">Alsa Yunita</span>. 
-            I craft bold visual identities and engage communities through digital content.
-          </p>
+          <div className="relative">
+            <p className="text-lg md:text-2xl font-medium max-w-lg leading-relaxed bg-white/80 p-5 border-l-4 border-black backdrop-blur-sm shadow-sm rotate-1 hover:rotate-0 transition-transform duration-300">
+              Hi, I'm <span className="font-black bg-neo-green px-2 border border-black -rotate-2 inline-block shadow-[2px_2px_0_0_black]">Alsa Yunita</span>. 
+              I craft bold visual identities and engage communities through digital content.
+            </p>
+          </div>
           
           {/* CTA Buttons */}
           <div className="flex flex-wrap gap-5 pt-4">
@@ -123,11 +145,8 @@ export const Hero: React.FC = () => {
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >
-          
-          {/* Back Card Decoration (Static base) */}
           <div className="absolute inset-0 bg-neo-black border-4 border-black rounded-[2rem] transform rotate-6 translate-x-4 translate-y-4 shadow-neo-lg transition-transform duration-500"></div>
           
-          {/* Main Image Container (Tilting) */}
           <div 
             ref={containerRef}
             className="relative w-80 h-[450px] md:w-[400px] md:h-[500px] bg-white border-4 border-black rounded-[2rem] shadow-neo-lg overflow-hidden z-10 preserve-3d transition-transform duration-100 ease-linear"
@@ -145,7 +164,6 @@ export const Hero: React.FC = () => {
                style={{ transform: 'translateZ(0px)' }}
              />
              
-             {/* Floating Sticker inside image (Parallax depth) */}
              <div 
                 className="absolute bottom-6 right-6 bg-neo-yellow border-2 border-black px-4 py-2 shadow-neo z-30 transition-transform duration-100"
                 style={{ transform: `translateZ(50px) ${isHovering ? 'scale(1.1)' : 'rotate(-12deg)'}` }}
@@ -154,7 +172,6 @@ export const Hero: React.FC = () => {
              </div>
           </div>
 
-          {/* Floating 'Stickers' around image */}
           <div className="absolute top-10 -left-6 md:-left-12 bg-neo-pink border-2 border-black w-16 h-16 flex items-center justify-center rounded-full shadow-neo rotate-12 animate-[bounce_4s_infinite] z-20 pointer-events-none">
             <span className="text-3xl">✨</span>
           </div>
@@ -167,7 +184,6 @@ export const Hero: React.FC = () => {
 
       </div>
 
-      {/* Marquee Footer of Hero */}
       <div className="absolute bottom-8 -left-2 -right-2 transform rotate-1 z-20 pointer-events-none">
         <div className="bg-neo-black border-y-4 border-black py-3 overflow-hidden whitespace-nowrap shadow-neo-lg">
           <div className="inline-block animate-marquee">
